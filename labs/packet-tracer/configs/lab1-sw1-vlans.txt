@@ -1,0 +1,48 @@
+! Lab 1 - VLAN segmentation (Cisco 2960)
+! Reference configuration to rebuild the lab from scratch.
+! Port numbers follow the layout described in labs/packet-tracer/README.md.
+!
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+!
+vlan 10
+ name FINANCEIRO
+vlan 20
+ name TI
+!
+interface range FastEthernet0/1 - 2
+ description PCs Financeiro
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+!
+interface range FastEthernet0/3 - 4
+ description PCs TI
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+!
+! Unused ports go to a parking VLAN and stay shut down
+vlan 999
+ name PARKING
+interface range FastEthernet0/5 - 24
+ switchport mode access
+ switchport access vlan 999
+ shutdown
+!
+end
+write memory
+!
+! --- Verification ---
+! show vlan brief
+! show interfaces status
+!
+! --- Host addressing ---
+! PC-FIN-1 192.168.10.11/24   PC-FIN-2 192.168.10.12/24
+! PC-TI-1  192.168.20.11/24   PC-TI-2  192.168.20.12/24
+!
+! --- Expected tests ---
+! PC-FIN-1 -> PC-FIN-2 : success (same VLAN)
+! PC-FIN-1 -> PC-TI-1  : fails (different VLANs, no router) - see Lab 3 for inter-VLAN routing

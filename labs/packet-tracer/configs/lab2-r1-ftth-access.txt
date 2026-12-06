@@ -1,0 +1,35 @@
+! Lab 2 - FTTH access network simulation (Cisco 1941 as the provider edge)
+! Reference configuration to rebuild the lab from scratch.
+!
+enable
+configure terminal
+hostname R1-PROVEDOR
+no ip domain-lookup
+banner motd # Acesso restrito - laboratorio #
+!
+interface GigabitEthernet0/0
+ description Rede de distribuicao (switch)
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+!
+! Basic hardening that every edge device should have
+enable secret Lab@2026
+service password-encryption
+line console 0
+ password Lab@2026
+ login
+ logging synchronous
+!
+end
+write memory
+!
+! --- Host addressing ---
+! CLIENTE-1 192.168.1.10/24  gateway 192.168.1.1
+! CLIENTE-2 192.168.1.11/24  gateway 192.168.1.1
+!
+! --- Verification ---
+! show ip interface brief
+! ping 192.168.1.10
+! ping 192.168.1.11
+!
+! Note: the passwords above are lab examples only.

@@ -1,0 +1,111 @@
+! Lab 3 - Inter-VLAN routing (router-on-a-stick) with DHCP on the router
+! Topology: R1 (Cisco 1941) G0/0 <-> SW1 (Cisco 2960) G0/1 trunk
+!           SW1 Fa0/1-2 VLAN 10 Financeiro | Fa0/3-4 VLAN 20 TI | Fa0/5 VLAN 30 Servidores
+!
+! Addressing plan (planned with scripts/python/subnet_calc.py):
+!   VLAN 10 FINANCEIRO  192.168.10.0/24  gateway .1  DHCP .11 - .254
+!   VLAN 20 TI          192.168.20.0/24  gateway .1  DHCP .11 - .254
+!   VLAN 30 SERVIDORES  192.168.30.0/24  gateway .1  static addresses only
+!   VLAN 99 GERENCIA    192.168.99.0/24  SW1 = .2 (native VLAN on the trunk)
+!
+! ======================= SW1 =======================
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+vlan 10
+ name FINANCEIRO
+vlan 20
+ name TI
+vlan 30
+ name SERVIDORES
+vlan 99
+ name GERENCIA
+!
+interface GigabitEthernet0/1
+ description Trunk para R1
+ switchport mode trunk
+ switchport trunk native vlan 99
+ switchport trunk allowed vlan 10,20,30,99
+!
+interface range FastEthernet0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ spanning-tree portfast
+interface range FastEthernet0/3 - 4
+ switchport mode access
+ switchport access vlan 20
+ spanning-tree portfast
+interface FastEthernet0/5
+ switchport mode access
+ switchport access vlan 30
+ spanning-tree portfast
+!
+interface Vlan99
+ ip address 192.168.99.2 255.255.255.0
+ no shutdown
+ip default-gateway 192.168.99.1
+end
+write memory
+!
+! ======================= R1 =======================
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+!
+interface GigabitEthernet0/0
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0.10
+ description FINANCEIRO
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+interface GigabitEthernet0/0.20
+ description TI
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+interface GigabitEthernet0/0.30
+ description SERVIDORES
+ encapsulation dot1Q 30
+ ip address 192.168.30.1 255.255.255.0
+interface GigabitEthernet0/0.99
+ description GERENCIA
+ encapsulation dot1Q 99 native
+ ip address 192.168.99.1 255.255.255.0
+!
+! DHCP: keep .1 - .10 for gateway, printers and fixed devices
+ip dhcp excluded-address 192.168.10.1 192.168.10.10
+ip dhcp excluded-address 192.168.20.1 192.168.20.10
+!
+ip dhcp pool FINANCEIRO
+ network 192.168.10.0 255.255.255.0
+ default-router 192.168.10.1
+ dns-server 192.168.30.10
+ip dhcp pool TI
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.30.10
+!
+! Financeiro cannot open connections to the TI VLAN, but TI (support team)
+! can still reach Financeiro: replies to TI traffic are allowed back.
+ip access-list extended FIN-RESTRICT
+ permit icmp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 echo-reply
+ permit tcp 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255 established
+ deny   ip 192.168.10.0 0.0.0.255 192.168.20.0 0.0.0.255
+ permit ip any any
+interface GigabitEthernet0/0.10
+ ip access-group FIN-RESTRICT in
+!
+end
+write memory
+!
+! ===================== Verification =====================
+! SW1: show vlan brief | show interfaces trunk
+! R1 : show ip interface brief | show ip dhcp binding | show access-lists
+! PCs: ipconfig /renew  -> each PC receives an address from its VLAN pool
+! Tests:
+!   PC-TI-1  -> PC-FIN-1        success (routed by R1, echo-reply allowed back)
+!   PC-FIN-1 -> PC-TI-1         blocked by FIN-RESTRICT (deny counter increases)
+!   PC-FIN-1 -> 192.168.30.10   success (servers stay reachable)

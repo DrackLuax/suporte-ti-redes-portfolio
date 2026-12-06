@@ -1,81 +1,65 @@
-# Scripts de Suporte Técnico
+# Scripts
 
-Scripts de automação voltados para tarefas do dia a dia de um técnico de suporte: coleta rápida de informações da máquina, diagnóstico de rede e geração de relatórios para anexar em chamados.
+Automation for everyday support work. PowerShell scripts run on Windows 10/11 and Windows Server; the Python tool runs anywhere with Python 3.10+.
 
-<img width="1422" height="625" alt="inventario-maquina-screenshot" src="https://github.com/user-attachments/assets/935c2f9d-5b99-482e-a5f4-efde08896f5d" />
+| Script | What it does | Typical use |
+|---|---|---|
+| [`Get-WorkstationInventory.ps1`](./powershell/Get-WorkstationInventory.ps1) | Collects computer, user, OS, uptime, CPU, RAM, disks (flags low space), network adapters and connectivity. Exports TXT, JSON or HTML. | Attach the report to a ticket before starting a diagnosis |
+| [`Test-NetworkHealth.ps1`](./powershell/Test-NetworkHealth.ps1) | Tests adapter, IP (detects APIPA), gateway, DNS, internet and HTTPS in order, then points to the first failure and the next action. | "I have no internet" calls |
+| [`New-LabUsersFromCsv.ps1`](./powershell/New-LabUsersFromCsv.ps1) | Creates Active Directory users and department OUs in bulk from a CSV, with `-WhatIf` preview. | Onboarding in the [AD lab](../labs/active-directory-helpdesk) |
+| [`subnet_calc.py`](./python/subnet_calc.py) | Subnet calculator, equal split and VLSM planner. 17 automated tests. | Planning an IP addressing scheme |
 
+## PowerShell
 
-## `inventario-maquina.ps1`
-
-Script em PowerShell que coleta, em poucos segundos, as informações essenciais de uma estação de trabalho Windows — útil tanto para diagnóstico rápido em campo quanto para documentar um chamado de suporte técnico.
-
-### O que ele coleta
-
-| Categoria | Informação |
-|---|---|
-| Identificação | Nome do computador e usuário logado |
-| Sistema | Sistema operacional, versão e arquitetura |
-| Rede | Endereço IP, adaptador de rede ativo e gateway |
-| Armazenamento | Espaço livre e total de cada disco |
-| Memória | RAM total e disponível |
-| Conectividade | Teste rápido de acesso à internet |
-
-### Requisitos
-
-- Windows 10 ou superior
-- PowerShell executado **como administrador**
-- Nenhuma dependência externa — usa apenas módulos nativos do Windows (`CimInstance`, `Test-Connection`)
-
-### Como executar
-
-Abra o PowerShell como administrador, navegue até a pasta do script e rode:
+Run from a PowerShell window in the `scripts/powershell` folder. If script execution is blocked, allow it for the current window only:
 
 ```powershell
-.\inventario-maquina.ps1
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+Get-Help .\Get-WorkstationInventory.ps1 -Detailed      # every script has built-in help
+
+.\Get-WorkstationInventory.ps1 -ExportPath C:\Reports -Format Html
+.\Test-NetworkHealth.ps1
+.\New-LabUsersFromCsv.ps1 -CsvPath .\lab-users.sample.csv -BaseOU "OU=Company,DC=lab,DC=local" -WhatIf
 ```
 
-### Exemplo de saída
+Example output of `Test-NetworkHealth.ps1` when the DHCP server does not answer:
 
 ```
-===== INVENTARIO DE MAQUINA =====
+===== NETWORK HEALTH CHECK - PC-FIN-01 =====
 
-Computador: DESKTOP-A1B2C3
-Usuario logado: joao.silva
+[PASS] 1. Network adapter - Ethernet is up
+[FAIL] 2. IPv4 address - 169.254.23.110
 
-Sistema Operacional: Microsoft Windows 10 Pro
-Versao: 10.0.19045
-Arquitetura: 64-bit
-
---- Rede ---
-Adaptador: Ethernet
-IP: 192.168.1.105
-Gateway: 192.168.1.1
-
---- Discos ---
-Unidade C: - Livre: 128.4 GB de 476 GB
-
---- Memoria RAM ---
-Total: 15.89 GB
-Livre: 6.2 GB
-
---- Teste de Conectividade ---
-Internet: OK
-
-===== FIM DO RELATORIO =====
+Diagnosis: first failure at '2. IPv4 address'.
+Next action: APIPA address: the DHCP server did not answer. Run ipconfig /release and /renew,
+then check the DHCP server or router. See KB-001.
 ```
 
-### Salvando o relatório em arquivo
+Version 1 of the inventory script, written in Portuguese, produced this output:
 
-Para anexar o resultado em um chamado ou ticket de suporte, exporte a saída direto para um `.txt`:
+<img src="../assets/inventory-v1-output.png" alt="Inventory script version 1 output" width="720">
 
-```powershell
-.\inventario-maquina.ps1 | Out-File "relatorio-$env:COMPUTERNAME.txt"
+## Python
+
+```bash
+cd scripts/python
+python subnet_calc.py 192.168.10.37 255.255.255.224
+python subnet_calc.py 192.168.0.0/24 --split 4
+python subnet_calc.py 10.0.0.0/24 --vlsm Financeiro=50 TI=20 Diretoria=10 Links=2
+python -m pytest -q tests
 ```
 
-O arquivo é salvo com o nome da máquina, facilitando identificar de qual estação veio o relatório quando há vários chamados abertos ao mesmo tempo.
+VLSM output:
 
-### Possíveis melhorias futuras
+```
+Segment     Needed  Subnet         Mask             Host range               Usable
+----------  ------  -------------  ---------------  -----------------------  ------
+Financeiro  50      10.0.0.0/26    255.255.255.192  10.0.0.1 - 10.0.0.62     62
+TI          20      10.0.0.64/27   255.255.255.224  10.0.0.65 - 10.0.0.94    30
+Diretoria   10      10.0.0.96/28   255.255.255.240  10.0.0.97 - 10.0.0.110   14
+Links       2       10.0.0.112/30  255.255.255.252  10.0.0.113 - 10.0.0.114  2
+```
 
-- Exportar em formato `.csv` para consolidar vários relatórios numa planilha
-- Adicionar verificação de espaço em disco abaixo de um limite (alerta automático)
-- Incluir versão do antivírus e status das atualizações do Windows
+## Quality checks
+
+Every push runs [GitHub Actions](../.github/workflows/ci.yml): `pytest` and `pyflakes` for Python, and `PSScriptAnalyzer` for the PowerShell scripts.

@@ -80,8 +80,6 @@ flowchart TB
 | PC-FIN-1 → PC-TI-1 | Blocked by `FIN-RESTRICT` (deny counter increases in `show access-lists`) |
 | PC-FIN-1 → server 192.168.30.10 | Success |
 
-**Status:** configuration and test plan ready. The `.pkt` file and screenshots will be added after the build.
-
 ## Skills shown
 
 VLANs and trunking (802.1Q), access port security basics, router-on-a-stick, DHCP server on IOS, extended ACLs, IPv4 subnetting, structured test plans.

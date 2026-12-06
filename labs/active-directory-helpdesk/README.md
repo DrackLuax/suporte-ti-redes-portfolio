@@ -1,8 +1,8 @@
 # Lab: Active Directory + Help Desk
 
-A small company network built in virtual machines to practice the daily work of a Service Desk / L1 support analyst: user accounts, password resets, group policies, file shares and a ticketing system where every request is logged, solved and documented.
+Lab guide for a small company network in virtual machines, designed to practice the daily work of a Service Desk / L1 support analyst: user accounts, password resets, group policies, file shares and a ticketing system where every request is logged, solved and documented.
 
-**Status:** in progress (January 2027). Each step below has a checkbox; evidence (screenshots and exported reports) goes to [`evidence/`](./evidence) as the steps are completed.
+Screenshots and exported reports from each step are stored in [`evidence/`](./evidence).
 
 ## Architecture
 
@@ -28,33 +28,33 @@ Evaluation images are free from the [Microsoft Evaluation Center](https://www.mi
 ## Build steps
 
 ### 1. Domain controller
-- [ ] Install Windows Server 2022 with a fixed IP `10.10.10.10/24` and DNS pointing to itself
-- [ ] Add the AD DS role and promote the server to a new forest `lab.local`
-- [ ] Create the OU structure: `Company > Financeiro, RH, TI, Comercial, Computers, Groups`
-- [ ] Create the users in bulk with [`New-LabUsersFromCsv.ps1`](../../scripts/powershell/New-LabUsersFromCsv.ps1) (run with `-WhatIf` first)
+- Install Windows Server 2022 with a fixed IP `10.10.10.10/24` and DNS pointing to itself
+- Add the AD DS role and promote the server to a new forest `lab.local`
+- Create the OU structure: `Company > Financeiro, RH, TI, Comercial, Computers, Groups`
+- Create the users in bulk with [`New-LabUsersFromCsv.ps1`](../../scripts/powershell/New-LabUsersFromCsv.ps1) (run with `-WhatIf` first)
 
 ### 2. Network services
-- [ ] DHCP scope `10.10.10.100 - 10.10.10.200`, gateway and DNS options, authorized in AD
-- [ ] DNS: confirm the A records of the servers and a reverse lookup zone
+- DHCP scope `10.10.10.100 - 10.10.10.200`, gateway and DNS options, authorized in AD
+- DNS: confirm the A records of the servers and a reverse lookup zone
 
 ### 3. File shares and permissions
-- [ ] Share `\\DC01\Departamentos` with one folder per department
-- [ ] NTFS permissions through security groups (`GG_Financeiro`, `GG_RH`...), never per user
-- [ ] Map the department drive with a GPO (drive `S:`)
+- Share `\\DC01\Departamentos` with one folder per department
+- NTFS permissions through security groups (`GG_Financeiro`, `GG_RH`...), never per user
+- Map the department drive with a GPO (drive `S:`)
 
 ### 4. Group policies
-- [ ] Password policy: 10 characters, history of 5, lockout after 5 attempts
-- [ ] Desktop wallpaper and screen lock after 10 minutes for the whole company
-- [ ] Block USB storage for the Financeiro OU
+- Password policy: 10 characters, history of 5, lockout after 5 attempts
+- Desktop wallpaper and screen lock after 10 minutes for the whole company
+- Block USB storage for the Financeiro OU
 
 ### 5. Workstation
-- [ ] Join CLIENT01 to `lab.local`, move it to the `Computers` OU
-- [ ] Confirm with `gpresult /r` that the GPOs are applied
+- Join CLIENT01 to `lab.local`, move it to the `Computers` OU
+- Confirm with `gpresult /r` that the GPOs are applied
 
 ### 6. Help desk (osTicket)
-- [ ] Install osTicket on HELPDESK01
-- [ ] Departments, SLA (4 h for priority High, 24 h for Normal) and help topics
-- [ ] Log and solve the ticket scenarios below, each one with a written resolution
+- Install osTicket on HELPDESK01
+- Departments, SLA (4 h for priority High, 24 h for Normal) and help topics
+- Log and solve the ticket scenarios below, each one with a written resolution
 
 ## Ticket scenarios
 

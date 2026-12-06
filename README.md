@@ -58,14 +58,6 @@ python subnet_calc.py 10.0.0.0/24 --vlsm Financeiro=50 TI=20 Diretoria=10 Links=
 python -m pytest -q tests
 ```
 
-## Roadmap
-
-- [x] Packet Tracer labs 1 and 2 (IFAP)
-- [x] Support scripts, knowledge base and templates
-- [ ] Lab 3 built in Packet Tracer with screenshots
-- [ ] Active Directory + Help Desk lab completed with evidence (January 2027)
-- [ ] SOC home lab with Wazuh SIEM (April 2027)
-
 ## Resumo em português
 
 Portfólio de um Técnico em Redes (IFAP) em busca de vagas de Suporte de TI / Service Desk. Reúne laboratórios no Cisco Packet Tracer (VLANs, roteamento entre VLANs, DHCP e ACL), um laboratório de Active Directory com sistema de chamados (osTicket), scripts em PowerShell e Python para o dia a dia do suporte, uma base de conhecimento com 6 artigos e modelos de chamado, plano de endereçamento IP e checklist de admissão e desligamento.

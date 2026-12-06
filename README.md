@@ -8,7 +8,7 @@
 
 Hands-on work of a Network Technician (Instituto Federal do Amapá) preparing for IT Support / Service Desk roles: network labs, support automation, a knowledge base written the way Service Desk teams use it, and a home lab with Active Directory and a ticketing system.
 
-**Leonardo Picanço Queiroz Fontinele** · IT Assistant Intern · Goiás, Brazil · [LinkedIn](https://www.linkedin.com/in/leonardofontinele) · leonardoqfontinele@gmail.com
+**Leonardo Picanço Queiroz Fontinele** · IT Assistant Intern · Macapá, Brazil · [LinkedIn](https://www.linkedin.com/in/leonardofontinele) · leonardoqfontinele@gmail.com
 
 ---
 

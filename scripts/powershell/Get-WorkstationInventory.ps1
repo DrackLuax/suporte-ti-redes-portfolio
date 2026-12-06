@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Collects a hardware, software and network inventory of a Windows workstation.
 
@@ -19,6 +19,9 @@
 .PARAMETER SkipConnectivityTest
     Skips the ping test (useful on isolated networks).
 
+.PARAMETER PublicIP
+    Public IP used for the internet test. Default: 8.8.8.8
+
 .EXAMPLE
     .\Get-WorkstationInventory.ps1
 
@@ -38,7 +41,9 @@ param(
     [ValidateSet('Txt', 'Json', 'Html')]
     [string]$Format = 'Txt',
 
-    [switch]$SkipConnectivityTest
+    [switch]$SkipConnectivityTest,
+
+    [string]$PublicIP = '8.8.8.8'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -102,7 +107,7 @@ $connectivity = $null
 if (-not $SkipConnectivityTest) {
     $connectivity = [ordered]@{
         Gateway  = $false
-        Internet = Test-Connection -ComputerName 8.8.8.8 -Count 2 -Quiet
+        Internet = Test-Connection -ComputerName $PublicIP -Count 2 -Quiet
         Dns      = $false
     }
     $firstGateway = ($network | Where-Object Gateway | Select-Object -First 1).Gateway

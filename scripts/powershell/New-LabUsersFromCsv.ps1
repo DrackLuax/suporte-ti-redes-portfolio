@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Creates Active Directory users in bulk from a CSV file (lab use).
 

@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     Step-by-step network diagnosis for a Windows workstation, from the network card to the internet.
 
